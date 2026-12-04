@@ -1,6 +1,7 @@
 let map = null;
 let markers = [];
 let currentRucheId = null;
+let currentRucheNom = '';
 let currentInterventionPage = 1;
 
 function initMap() {
@@ -47,6 +48,7 @@ function loadRuchesMap() {
 
 function openConsultModal(id, nom, lat, lng) {
     currentRucheId = id;
+    currentRucheNom = nom;
     currentInterventionPage = 1;
 
     document.getElementById('consult-ruche-title').textContent = nom + ' (' + lat + ', ' + lng + ')';
@@ -126,6 +128,7 @@ function renderPagination(totalPages) {
 }
 
 function openProductionModal() {
+    document.getElementById('production-ruche-title').textContent = 'Production - ' + currentRucheNom;
     document.getElementById('recolte-date').valueAsDate = new Date();
     document.getElementById('recolte-poids').value = '';
 
@@ -156,7 +159,16 @@ function drawChart(dataObj) {
 
     const labels = Object.keys(dataObj);
     const values = Object.values(dataObj);
+    const total = values.reduce((a, b) => a + b, 0);
     const maxVal = Math.max(...values, 1000);
+
+    if (total === 0) {
+        ctx.fillStyle = '#888';
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Aucune récolte enregistrée pour cette ruche', width / 2, height / 2);
+        return;
+    }
 
     const paddingLeft = 60;
     const paddingRight = 20;
@@ -201,7 +213,8 @@ function drawChart(dataObj) {
         if (val > 0) {
             ctx.fillStyle = '#333';
             ctx.font = '10px Arial';
-            ctx.fillText(val + 'g', x + barWidth / 2, y - 5);
+            const labelVal = val >= 1000 ? (val / 1000).toFixed(1) + 'kg' : val + 'g';
+            ctx.fillText(labelVal, x + barWidth / 2, y - 5);
         }
     });
 
