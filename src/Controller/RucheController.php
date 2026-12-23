@@ -29,8 +29,12 @@ class RucheController extends AbstractController
     }
 
     #[Route('/api/ruches', name: 'api_ruches_list', methods: ['GET'])]
-    public function listApi(RucheRepository $repo): JsonResponse
+    public function listApi(Request $request, RucheRepository $repo): JsonResponse
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
         $ruches = $repo->findAll();
         $data = [];
         foreach ($ruches as $r) {
@@ -70,8 +74,12 @@ class RucheController extends AbstractController
     }
 
     #[Route('/ruche/{id}/supprimer', name: 'app_ruche_delete', methods: ['POST'])]
-    public function delete(Ruche $ruche, EntityManagerInterface $em): Response
+    public function delete(Request $request, Ruche $ruche, EntityManagerInterface $em): Response
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->redirectToRoute('app_login');
+        }
+
         $em->remove($ruche);
         $em->flush();
 
