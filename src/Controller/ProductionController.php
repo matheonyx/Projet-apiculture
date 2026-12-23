@@ -14,8 +14,12 @@ use Symfony\Component\Routing\Attribute\Route;
 class ProductionController extends AbstractController
 {
     #[Route('/api/ruche/{id}/recoltes', name: 'api_ruche_recoltes', methods: ['GET'])]
-    public function list(Ruche $ruche, RecolteRepository $repo): JsonResponse
+    public function list(Ruche $ruche, Request $request, RecolteRepository $repo): JsonResponse
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
         $recoltes = $repo->findBy(['ruche' => $ruche], ['date' => 'ASC']);
 
         $moisPoids = [
@@ -44,6 +48,10 @@ class ProductionController extends AbstractController
     #[Route('/api/ruche/{id}/recoltes/ajouter', name: 'api_recolte_add', methods: ['POST'])]
     public function add(Ruche $ruche, Request $request, EntityManagerInterface $em): JsonResponse
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
         $dateStr = (string) $request->request->get('date');
         $poids = (int) $request->request->get('poids');
 

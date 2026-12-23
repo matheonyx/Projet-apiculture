@@ -16,6 +16,10 @@ class InterventionController extends AbstractController
     #[Route('/api/ruche/{id}/interventions', name: 'api_ruche_interventions', methods: ['GET'])]
     public function list(Ruche $ruche, Request $request, InterventionRepository $repo): JsonResponse
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = 10;
         $offset = ($page - 1) * $limit;
@@ -48,6 +52,10 @@ class InterventionController extends AbstractController
     #[Route('/api/ruche/{id}/interventions/ajouter', name: 'api_intervention_add', methods: ['POST'])]
     public function add(Ruche $ruche, Request $request, EntityManagerInterface $em): JsonResponse
     {
+        if (!$request->getSession()->get('apiculteur_connecte')) {
+            return $this->json(['error' => 'Non authentifié'], 401);
+        }
+
         $texte = trim((string) $request->request->get('texte'));
         if ($texte === '') {
             return $this->json(['error' => 'Texte obligatoire'], 400);
